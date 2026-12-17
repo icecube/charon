@@ -70,23 +70,27 @@ code = {
 nu_number = {"nuenue": 0, "numunumu": 2, "nutaunutau": 4}
 
 if os.path.exists("./output") == False:
-    os.mkdir("./output")
+    os.makedirs("./output", exist_ok=True)
 if os.path.exists("./cmnd") == False:
-    os.mkdir("./cmnd")
+    os.makedirs("./cmnd", exist_ok=True)
 if os.path.exists("./" + location) == False:
-    os.mkdir("./" + location)
+    os.makedirs("./" + location, exist_ok=True)
 
 
 if process_type == "secluded":
     if os.path.exists("./secluded") == False:
-        os.mkdir("./secluded")
+        os.makedirs("./secluded", exist_ok=True)
 
 if process_type == "secluded":
     f_name = "./cmnd/" + channel + "_" + str_mass + "_" + str_mphi + process + ".cmnd"
 else:
     f_name = "./cmnd/" + channel + "_" + str_mass + "_" + process + ".cmnd"
 
-f = open(f_name, "w")
+# Several Slurm tasks write this same file at once while others read it:
+# write a private temp file, then rename it into place atomically so a
+# reader never sees a half-written config.
+tmp_name = f_name + ".tmp." + str(os.getpid())
+f = open(tmp_name, "w")
 f.write("Main:numberOfEvents = " + str(Nevent) + "\n")
 f.write("Main:timesAllowErrors = 5" + "\n")
 f.write("Init:showChangedSettings = on" + "\n")
@@ -153,3 +157,4 @@ else:
     )
 
 f.close()
+os.replace(tmp_name, f_name)
